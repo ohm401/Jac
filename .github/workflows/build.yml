@@ -23,15 +23,9 @@ jobs:
         run: |
           echo "Fichiers à la racine :"
           ls -la
-          echo "Zips trouvés :"
-          find . -maxdepth 2 -iname "*.zip"
-          # Si plusieurs zips : on prend le dernier par ordre de nom (ex. OHM-Translation_1.zip)
-          ZIP=$(find . -maxdepth 2 -iname "*.zip" | sort -V | tail -n 1)
-          echo "Zip utilisé : $ZIP"
-          rm -rf OHM-Translation
-          unzip -o -q "$ZIP"
-          echo "MainActivity.kt : $(wc -l < OHM-Translation/app/src/main/java/com/ohm/translation/MainActivity.kt) lignes"
-          md5sum OHM-Translation/app/src/main/java/com/ohm/translation/MainActivity.kt
+          ZIP=$(find . -maxdepth 2 -iname "*.zip" | head -n 1)
+          echo "Zip trouvé : $ZIP"
+          unzip -q "$ZIP"
 
       - name: Accepter les licences Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
