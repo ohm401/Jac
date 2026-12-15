@@ -21,21 +21,21 @@ jobs:
 
       - name: Décompresser le projet
         run: |
-          echo "Fichiers à la racine :"
           ls -la
-          ZIP=$(find . -maxdepth 2 -iname "*.zip" | head -n 1)
-          echo "Zip trouvé : $ZIP"
-          unzip -q "$ZIP"
+          ZIP=$(find . -maxdepth 2 -iname "*.zip" | sort -V | tail -n 1)
+          echo "Zip utilisé : $ZIP"
+          rm -rf OHM-Translation
+          unzip -o -q "$ZIP"
 
       - name: Accepter les licences Android SDK
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
-      - name: Compiler
+      - name: Compiler (release, signé avec ohm.keystore)
         working-directory: OHM-Translation
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleRelease --no-daemon
 
       - name: Publier l'APK
         uses: actions/upload-artifact@v4
         with:
           name: ohm-translation-apk
-          path: OHM-Translation/app/build/outputs/apk/debug/*.apk
+          path: OHM-Translation/app/build/outputs/apk/release/*.apk
